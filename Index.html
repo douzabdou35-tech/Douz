@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي الألغاز 🧩</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#6c5ce7;color:#fff;text-align:center;padding:15px}
+h1{font-size:28px}
+.card{background:#fff;color:#222;border-radius:20px;padding:20px;margin:12px 0}
+button{background:#6c5ce7;color:#fff;border:none;padding:12px 20px;border-radius:12px;font-size:18px;margin:5px;cursor:pointer;width:100%}
+button:active{transform:scale(.97)}
+input{padding:12px;width:100%;border-radius:12px;border:2px solid #ddd;font-size:18px;text-align:center}
+.hidden{display:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.tile{background:#6c5ce7;color:#fff;font-size:26px;height:60px;display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer}
+.tile.open{background:#00b894}
+.xo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.xo div{background:#eee;height:70px;font-size:32px;display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer}
+.score{background:#fdcb6e;color:#222;padding:10px;border-radius:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>🧩 تحدي الألغاز</h1>
+<div class="score">⭐ النقاط ديالك : <span id="points">0</span></div>
+<div id="menu">
+<div class="card"><h2>🧠 لعبة الذاكرة</h2><button onclick="show('memory')">العب</button></div>
+<div class="card"><h2>🔢 خمن الرقم</h2><button onclick="show('guess')">العب</button></div>
+<div class="card"><h2>➕ تحدي الرياضيات</h2><button onclick="show('math')">العب</button></div>
+<div class="card"><h2>❌⭕ لعبة XO</h2><button onclick="show('xo')">العب</button></div>
+</div>
+<div id="memory" class="hidden"><div class="card"><h2>🧠 الذاكرة</h2><p>لقى كل جوج بحال بحال</p><div class="grid" id="memGrid"></div><p id="memMsg"></p><button onclick="initMemory()">لعبة جديدة</button><button onclick="back()">رجوع</button></div></div>
+<div id="guess" class="hidden"><div class="card"><h2>🔢 خمن الرقم من 1 لـ 100</h2><p id="guessMsg">خمن !</p><input id="guessInput" type="number" placeholder="كتب الرقم"><button onclick="checkGuess()">جرب</button><button onclick="newGuess()">لعبة جديدة</button><button onclick="back()">رجوع</button></div></div>
+<div id="math" class="hidden"><div class="card"><h2>➕ رياضيات سريعة</h2><p>الوقت : <span id="time">30</span> ثانية</p><h1 id="q">5 + 3 = ?</h1><input id="ans" type="number" placeholder="الجواب"><button onclick="checkMath()">جاوب</button><p id="mathMsg"></p><button onclick="startMath()">بدا من جديد</button><button onclick="back()">رجوع</button></div></div>
+<div id="xo" class="hidden"><div class="card"><h2>❌⭕ XO ضد التيليفون</h2><div class="xo" id="xoBoard"></div><p id="xoMsg">الدور ديالك X</p><button onclick="initXO()">لعبة جديدة</button><button onclick="back()">رجوع</button></div></div>
+<script>
+let points=0;
+function addP(n){points+=n;document.getElementById('points').innerText=points}
+function show(id){document.getElementById('menu').classList.add('hidden');['memory','guess','math','xo'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+function back(){['memory','guess','math','xo'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById('menu').classList.remove('hidden')}
+let memCards=[],first=null,lock=false,found=0;
+function initMemory(){let em=['🍎','🍎','🍌','🍌','🍇','🍇','🍓','🍓','⚽','⚽','🚗','🚗','🐱','🐱','🐶','🐶'];em.sort(()=>Math.random()-0.5);memCards=em;found=0;first=null;let g=document.getElementById('memGrid');g.innerHTML='';document.getElementById('memMsg').innerText='';em.forEach((e,i)=>{let d=document.createElement('div');d.className='tile';d.innerText='?';d.onclick=()=>{if(lock||d.classList.contains('open'))return;d.innerText=e;d.classList.add('open');if(!first){first=d}else{if(first.innerText==e){addP(10);found++;if(found==8)document.getElementById('memMsg').innerText='🎉 ربحتي +80 نقطة !';first=null}else{lock=true;let f=first;first=null;setTimeout(()=>{d.innerText='?';f.innerText='?';d.classList.remove('open');f.classList.remove('open');lock=false},700)}}};g.appendChild(d)})}
+initMemory();
+let secret=Math.floor(Math.random()*100)+1,tries=0;
+function newGuess(){secret=Math.floor(Math.random()*100)+1;tries=0;document.getElementById('guessMsg').innerText='خمن !'}
+function checkGuess(){let v=parseInt(document.getElementById('guessInput').value);tries++;if(v==secret){document.getElementById('guessMsg').innerText='🎉 صحيح ! ربحتي في '+tries+' محاولات +50 نقطة';addP(50)}else if(v<secret){document.getElementById('guessMsg').innerText='طلع شوية ⬆️'}else{document.getElementById('guessMsg').innerText='هبط شوية ⬇️'}}
+let a,b,correct,timer,left=30,running=false;
+function startMath(){left=30;running=true;newQ();clearInterval(timer);timer=setInterval(()=>{left--;document.getElementById('time').innerText=left;if(left<=0){clearInterval(timer);running=false;document.getElementById('mathMsg').innerText='⏰ سالا الوقت !'}},1000)}
+function newQ(){a=Math.floor(Math.random()*20)+1;b=Math.floor(Math.random()*20)+1;correct=a+b;document.getElementById('q').innerText=a+' + '+b+' = ?'}
+function checkMath(){if(!running){startMath();return}let v=parseInt(document.getElementById('ans').value);if(v==correct){addP(10);document.getElementById('mathMsg').innerText='✅ صحيح +10';newQ()}else{document.getElementById('mathMsg').innerText='❌ غلط، حاول عاود'}document.getElementById('ans').value=''}
+newQ();
+let board=['','','','','','','','',''],over=false;
+function initXO(){board=['','','','','','','','',''];over=false;document.getElementById('xoMsg').innerText='الدور ديالك X';renderXO()}
+function renderXO(){let el=document.getElementById('xoBoard');el.innerHTML='';board.forEach((v,i)=>{let d=document.createElement('div');d.innerText=v;d.onclick=()=>{if(v||over)return;board[i]='X';if(checkWin('X')){document.getElementById('xoMsg').innerText='🎉 ربحتي +30';addP(30);over=true}else if(board.every(x=>x)){document.getElementById('xoMsg').innerText='تعادل !';over=true}else{ai();}renderXO()};el.appendChild(d)})}
+function ai(){let empty=board.map((v,i)=>v==''?i:-1).filter(i=>i!=-1);if(!empty.length)return;let r=empty[Math.floor(Math.random()*empty.length)];board[r]='O';if(checkWin('O')){document.getElementById('xoMsg').innerText='💔 خسرتي، التيليفون ربح';over=true}else if(board.every(x=>x)){document.getElementById('xoMsg').innerText='تعادل !';over=true}}
+function checkWin(p){let w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];return w.some(c=>c.every(i=>board[i]==p))}
+initXO();
+</script>
+</body>
+</html>
